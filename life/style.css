@@ -36,3 +36,7 @@ progress{width:100%;accent-color:var(--pink)}dialog{width:min(calc(100% - 24px),
   #navigation .plus{font-size:20px}
   #navigation .desktop-nav{display:block}
 }
+
+body.tracker-only { padding-left: 0; }
+body.tracker-only #navigation { display: none; }
+body.tracker-only main { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
