@@ -12,7 +12,8 @@ const desktopNavigation=['Проекты','Планирование','Треке
 const areas = ['Личный бренд', 'Хореография', 'Финансы', 'Работа', 'Университет и IT', 'Здоровье', 'Личное', 'Путешествия'];
 const noteKinds = {inbox:'Входящие', idea:'Идея', note:'Заметка', assistant:'Поручение', tracker:'Для трекера', task:'Задача', goal:'Цель', project:'Проект', content:'Публикация', task_draft:'Черновик задачи', habit:'Привычка', wishlist:'Желание', desired_event:'Желаемое событие', value:'Личная ценность'};
 const measurements = {weight:'Вес, кг', steps:'Шаги', kcal:'Питание, ккал', p:'Белки, г', f:'Жиры, г', c:'Углеводы, г', sleepH:'Сон, ч', mood:'Настроение, 1–5', energy:'Энергия, 1–5'};
-let page = 'Сегодня';
+const trackerOnly = new URLSearchParams(location.search).get('view') !== 'life';
+let page = trackerOnly ? 'Трекеры' : 'Сегодня';
 let app;
 let access = '';
 let trackerTab = 'winter';
@@ -896,6 +897,13 @@ function trackEdit() {
 
 function render() {
   if (!app) return;
+  if (trackerOnly) {
+    document.title = 'Зимний трекер и учёба';
+    document.body.classList.add('tracker-only');
+    document.querySelector('.wordmark').hidden = true;
+    $('navigation').hidden = true;
+    view.setAttribute('aria-label', 'Трекеры');
+  }
   $('navigation').innerHTML=[...navigation,...desktopNavigation].map(p=>'<button '+(desktopNavigation.includes(p)?'class="desktop-nav" ':'')+'data-page="'+esc(p)+'" '+(p===page?'aria-current="page"':'')+(p==='+'?' class="plus" aria-label="Добавить"':'')+'>'+esc(p)+'</button>').join('');
   if (page==='Сегодня') view.innerHTML=home();
   if (page==='Задачи') {
@@ -932,11 +940,13 @@ function render() {
   if(page==='Блог') view.innerHTML=blogView();
   if(page==='Хореография') view.innerHTML=danceView();
   if(page==='Трекеры') {
-    view.innerHTML='<h1>Трекеры</h1><div class="row">'+button('Здоровье и спорт','tracker','winter',trackerTab==='winter'?'primary':'')+
-      button('Учёба','tracker','study',trackerTab==='study'?'primary':'')+'</div>'+
+    view.innerHTML=(trackerOnly ? '<div class="row">'+
+      (trackerTab==='winter'?button('Учёба','tracker','study'):button('Зимний трекер','tracker','winter'))+'</div>' :
+      '<h1>Трекеры</h1><div class="row">'+button('Здоровье и спорт','tracker','winter',trackerTab==='winter'?'primary':'')+
+      button('Учёба','tracker','study',trackerTab==='study'?'primary':'')+'</div>')+
       (trackerTab==='winter'?'<div class="row section-title">'+field('Дата для редактирования','health_date',selectedHealthDate||today(),'date',{max:today()})+
       button('Редактировать показатели','health-edit')+'</div>':
-        '<details class="section-title"><summary>Учебные задачи</summary>'+
+        trackerOnly?'':'<details class="section-title"><summary>Учебные задачи</summary>'+
         life().tasks.filter(t=>t.category==='Университет и IT'&&!['archived','cancelled'].includes(t.status)).map(t=>taskLine(t,true)).join('')+
         button('Добавить учебную задачу','study-task')+'</details>')+'<div id="tracker"></div>'+
       (app.github?'<div class="section-title">'+button('Запись подключена','github-key')+'</div>':'');
